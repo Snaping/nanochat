@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sys,torch;print\\(''''exe'''',sys.executable\\);print\\(''''torch'''',torch.__version__\\)\")"
+    ]
+  }
+}
