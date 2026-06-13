@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/HUAWEI/.claude/plans/**)",
+      "Bash(mkdir -p \"C:\\\\Users\\\\HUAWEI\\\\.claude\\\\plans\")",
+      "Bash(where python:*)",
+      "Bash(python:*)",
+      "Bash(python3 \"C:\\\\Users\\\\HUAWEI\\\\.claude\\\\plans\\\\write_plan.py\")",
+      "Bash(python3 -c \":*)",
+      "Bash(ls:*)"
+    ]
+  }
+}

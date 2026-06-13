@@ -26,6 +26,7 @@ import torch
 import torch.distributed as dist
 
 from nanochat.gpt import GPT, GPTConfig, Linear
+from nanochat.config import ConfigFactory, load_config
 from nanochat.dataloader import tokenizing_distributed_data_loader_bos_bestfit, tokenizing_distributed_data_loader_with_state_bos_bestfit
 from nanochat.common import compute_init, compute_cleanup, print0, DummyWandb, print_banner, get_base_dir, autodetect_device_type, get_peak_flops, COMPUTE_DTYPE, COMPUTE_DTYPE_REASON, is_ddp_initialized
 from nanochat.tokenizer import get_tokenizer, get_token_bytes
@@ -39,6 +40,8 @@ print_banner()
 # -----------------------------------------------------------------------------
 # CLI arguments
 parser = argparse.ArgumentParser(description="Pretrain base model")
+# Config file (optional YAML config, CLI args override YAML values)
+parser.add_argument("--config", type=str, default=None, help="path to YAML config file (CLI args override YAML values)")
 # Logging
 parser.add_argument("--run", type=str, default="dummy", help="wandb run name ('dummy' disables wandb logging)")
 # Runtime
@@ -122,6 +125,20 @@ tokenizer = get_tokenizer()
 token_bytes = get_token_bytes(device=device)
 vocab_size = tokenizer.get_vocab_size()
 print0(f"Vocab size: {vocab_size:,}")
+
+# -----------------------------------------------------------------------------
+# Build complete training config using ConfigFactory (auto-calculation cascade)
+# If --config YAML is provided, it's loaded first; CLI args always override.
+training_config = load_config(
+    config_path=args.config,
+    args=args,
+    vocab_size=vocab_size,
+)
+print0(f"ConfigFactory: model_dim={training_config.derived_model_dim}, "
+       f"num_heads={training_config.derived_num_heads}, "
+       f"params={training_config.derived_num_params:,}, "
+       f"batch_size={training_config.derived_total_batch_size:,}, "
+       f"iterations={training_config.derived_num_iterations:,}")
 
 # -----------------------------------------------------------------------------
 # Initialize the Model
